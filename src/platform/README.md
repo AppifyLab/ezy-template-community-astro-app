@@ -15,6 +15,7 @@ how the site talks to the community platform safely:
 | `browser.ts`       | browser: session refresh, sign out, CSRF header, file storage        |
 | `sanitize.ts`      | cleans platform HTML before a page renders it                        |
 | `types.ts`         | shared shapes (`Site`, `Viewer`)                                     |
+| `links.ts`         | `appLinks(site)`: the App's pages for a community or an agency site  |
 
 **Do not edit these files.** `npm run platform -- upgrade` replaces this
 folder wholesale with the next template release, so a change here is lost.

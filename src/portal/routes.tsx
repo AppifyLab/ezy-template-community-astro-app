@@ -3,6 +3,7 @@ import {createRootRoute, createRoute, Link, Outlet, useRouterState} from '@tanst
 import {type ChangeEvent, type FormEvent, useState} from 'react';
 
 import {logout, storeFile} from '../platform/browser';
+import {appLinks} from '../platform/links';
 import {
   type Abilities,
   type Job,
@@ -19,7 +20,7 @@ import {Button, Field, rules, useForm} from './ui';
  * The portal's screens: a TanStack Router app under `/portal` (basepath),
  * served by `src/pages/portal/[...path].astro` (members only), with data from
  * the Site API through TanStack Query. Links INSIDE the portal use `<Link>`;
- * links to the Astro pages or the community app (`/`, `/blog`, `/feeds`) are
+ * links to the Astro pages or the App (`/`, `/blog`, `appLinks(site)`) are
  * plain `<a href>`.
  */
 
@@ -66,7 +67,7 @@ function useMe() {
 function useSite() {
   return useQuery({
     queryKey: ['site'],
-    queryFn: () => read<{site: {name: string} | null}>(api.site.$get()),
+    queryFn: () => read<{site: {name: string; agency: boolean} | null}>(api.site.$get()),
     staleTime: 5 * 60_000,
   });
 }
@@ -110,6 +111,7 @@ const rootRoute = createRootRoute({
   component: function Shell() {
     const me = useMe();
     const site = useSite();
+    const app = appLinks(site.data?.site).app;
     const title = useScreenTitle();
     const [open, setOpen] = useState(false);
     // `logout()` reloads the page when it is done, so pending never needs resetting.
@@ -146,8 +148,8 @@ const rootRoute = createRootRoute({
             <a className="app-nav-link" href="/">
               ← Back to the website
             </a>
-            <a className="app-nav-link" href="/feeds">
-              Community
+            <a className="app-nav-link" href={app.href}>
+              {app.label}
             </a>
           </div>
         </aside>

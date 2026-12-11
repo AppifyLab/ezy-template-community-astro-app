@@ -11,6 +11,7 @@ import Base from '../../layouts/Base.astro';
 import {formatDate, initials, preview, readingMinutes} from '../../lib/format';
 import type {Post, PostSummary} from '../../lib/types';
 import {read} from '../../server/backend';
+import {appLinks} from '../../platform/links';
 import {pageContext} from '../../server/page';
 
 const slug = Astro.params.slug ?? '';
@@ -22,6 +23,7 @@ const [found, related] = await Promise.all([
 const post = found?.post ?? null;
 if (!post) Astro.response.status = 404;
 const name = site?.name ?? 'Community';
+const links = appLinks(site);
 ---
 
 {
@@ -63,9 +65,19 @@ const name = site?.name ?? 'Community';
 
         {viewer.state !== 'member' && (
           <aside class="article-cta">
-            <h2>Enjoyed this? Join {name}</h2>
-            <p class="muted">Get the conversation, the events and every new post.</p>
-            <a class="button" href={`/register?redirectTo=${encodeURIComponent(Astro.url.pathname)}`}>Join for free</a>
+            {links.agency ? (
+              <>
+                <h2>Enjoyed this? Get started with {name}</h2>
+                <p class="muted">Pick a plan and launch your own community.</p>
+                <a class="button" href={links.signUp()}>See plans</a>
+              </>
+            ) : (
+              <>
+                <h2>Enjoyed this? Join {name}</h2>
+                <p class="muted">Get the conversation, the events and every new post.</p>
+                <a class="button" href={links.signUp(Astro.url.pathname)}>Join for free</a>
+              </>
+            )}
           </aside>
         )}
 

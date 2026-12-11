@@ -6,6 +6,7 @@ import {problem, sameOrigin} from '../platform/guards';
 import {isPreview} from '../platform/api';
 import {jobRoutes, MANAGE_JOBS} from './routes/jobs';
 import {memberRoutes} from './routes/members';
+import {planRoutes} from './routes/plans';
 import {postRoutes} from './routes/posts';
 import {siteRoutes} from './routes/site';
 import {uploadRoutes} from './routes/uploads';
@@ -23,6 +24,7 @@ import {getViewer, getViewerPermissions, grants} from '../platform/viewer';
  *   GET  /health        what this site has been given (booleans only)
  *   GET  /me            the visitor + what they may do here
  *   GET  /site          the community's brand                 routes/site.ts
+ *   GET  /plans         an agency's plans (public API)        routes/plans.ts
  *   *    /posts/...     the community's blog (public API)      routes/posts.ts
  *   *    /jobs/...      the job board (Site Database)          routes/jobs.ts
  *   GET  /members      members directory (Community Key)      routes/members.ts
@@ -60,6 +62,7 @@ export const app = new Hono()
   })
 
   .route('/site', siteRoutes)
+  .route('/plans', planRoutes)
   .route('/posts', postRoutes)
   .route('/jobs', jobRoutes)
   .route('/members', memberRoutes)

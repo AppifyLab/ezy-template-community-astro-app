@@ -13,8 +13,8 @@ export interface NavItem {
 
 /**
  * Top navigation. Every href is either a page of THIS site (`/`, `/blog`,
- * `/jobs`, `/about`, `/portal`) or an App page (`/feeds`, `/login`…) —
- * all plain links. Never point one at a path that is neither.
+ * `/jobs`, `/about`, `/portal`) or an App page (`/login`…; take those from
+ * `appLinks(site)`, they differ on an agency site) — all plain links. Never point one at a path that is neither.
  */
 export const NAV: NavItem[] = [
   {label: 'Home', href: '/'},
@@ -54,6 +54,12 @@ export const HOME = {
   cta: {
     title: 'Ready to join {name}?',
     body: 'It takes a minute, and it is free to start.',
+  },
+  /** Agency sites only: the plans section (`#pricing`), filled from `/site-api/plans`. */
+  pricing: {
+    title: 'Plans and pricing',
+    body: 'Pick the plan that fits. You can change it any time.',
+    button: 'Get started',
   },
 };
 

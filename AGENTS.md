@@ -106,6 +106,16 @@ Every other path on the hostname (`/login`, `/register`, `/join`, `/feeds`,
 is the community app: link to it with a plain `<a href>`, never a client
 router link, and never create a page under it.
 
+**Which App page: always `appLinks(site)` (`src/platform/links.ts`), never a
+hard-coded path.** This template also builds an AGENCY's own website (its
+management host; `site.agency` is true, from `isDefault` in the platform's site
+data). There the App serves NO community pages: `/feeds`, `/join`, `/plans`,
+`/create-community` answer 404 and `/register` bounces to `/login`. On an agency
+site: sign-up / "Get started" buttons go to the plans (`#pricing` on the home
+page, filled from `GET /site-api/plans`; each plan's button links its
+`signupPath`), signed-in staff get "Admin" → `/admin`, and "Log in" stays
+`/login`. A community site keeps `/feeds`, `/register`, `/join`.
+
 ## Environment
 
 Read ONLY through `config` (`src/platform/config.ts`), in server code. The
@@ -136,7 +146,8 @@ you cannot rename or add them. Never read `env` anywhere else.
 
 This site has NO login of its own. Visitors sign in on the community
 (`/login?redirectTo=<path>`, `/register?redirectTo=<path>`, applicants `/join`;
-`redirectTo` is a URL-encoded PATH). Never build a login, sign-up, password or
+`redirectTo` is a URL-encoded PATH; build them with `appLinks(site)`, which
+also covers an agency site). Never build a login, sign-up, password or
 account page, never ask for a password, never handle tokens.
 
 - **Deployed:** `getViewer(request)` (`src/platform/viewer.ts`) forwards the
