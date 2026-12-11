@@ -2,6 +2,7 @@
 import BrandMark from '../components/BrandMark.astro';
 import {ABOUT, withName} from '../content/site';
 import Base from '../layouts/Base.astro';
+import {appLinks} from '../platform/links';
 import {staticContext} from '../server/page';
 
 // Static: built once, served as a file. The header fills the visitor in, in the browser.
@@ -9,6 +10,7 @@ export const prerender = true;
 
 const {site, viewer} = await staticContext(Astro.request);
 const name = site?.name ?? 'Community';
+const links = appLinks(site);
 ---
 
 <Base site={site} viewer={viewer} isStatic title="About" description={withName(ABOUT.lede, name)}>
@@ -25,7 +27,13 @@ const name = site?.name ?? 'Community';
       ))
     }
     <div class="actions">
-      <a class="button" href="/register?redirectTo=%2Fabout" data-brand-text="Join {name}">Join {name}</a>
+      {
+        links.agency ? (
+          <a class="button" href={links.signUp()}>See plans</a>
+        ) : (
+          <a class="button" href={links.signUp('/about')} data-brand-text="Join {name}">Join {name}</a>
+        )
+      }
       <a class="button ghost" href="/blog">Read the blog</a>
     </div>
   </main>

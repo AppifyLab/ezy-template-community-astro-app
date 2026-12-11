@@ -7,17 +7,21 @@
  *   - the visitor (`<Base isStatic>`): members see "Open the community"
  *     (`data-member-only`), guests "Join" (`data-guest-only`)
  *   - latest posts and open roles (`data-live` sections, below)
+ *   - on an AGENCY site, its plans (`#pricing`, from `/site-api/plans`); the
+ *     App links come from `appLinks(site)`, never hard-coded
  * A section with no data stays hidden.
  */
 import BrandMark from '../components/BrandMark.astro';
 import {HOME, withName} from '../content/site';
 import Base from '../layouts/Base.astro';
+import {appLinks} from '../platform/links';
 import {staticContext} from '../server/page';
 
 export const prerender = true;
 
 const {site, viewer} = await staticContext(Astro.request);
 const name = site?.name ?? 'Community';
+const links = appLinks(site);
 ---
 
 <Base site={site} viewer={viewer} isStatic>
@@ -28,13 +32,19 @@ const name = site?.name ?? 'Community';
         <p class="eyebrow" data-brand-text={HOME.hero.eyebrow}>{withName(HOME.hero.eyebrow, name)}</p>
         <h1>{HOME.hero.title}</h1>
         <p class="lede">{HOME.hero.body}</p>
-        {/* Join, Log in and the feed are the community app: plain links, always. */}
+        {/* Join, Log in and the feed are the App's: plain links from appLinks(), always. */}
         <div class="actions" data-guest-only>
-          <a class="button" href="/register" data-brand-text="Join {name}">Join {name}</a>
-          <a class="button ghost" href="/login">Log in</a>
+          {
+            links.agency ? (
+              <a class="button" href={links.signUp()}>{HOME.pricing.button}</a>
+            ) : (
+              <a class="button" href={links.signUp()} data-brand-text="Join {name}">Join {name}</a>
+            )
+          }
+          <a class="button ghost" href={links.logIn()}>Log in</a>
         </div>
         <div class="actions" data-member-only hidden>
-          <a class="button" href="/feeds">Open the community</a>
+          <a class="button" href={links.app.href}>{links.agency ? 'Open the admin' : 'Open the community'}</a>
           <a class="button ghost" href="/portal">Your dashboard</a>
         </div>
       </div>
@@ -53,6 +63,18 @@ const name = site?.name ?? 'Community';
         }
       </div>
     </section>
+
+    {
+      links.agency && (
+        <section class="wrap section" id="pricing" data-live="plans" hidden>
+          <div class="center">
+            <h2>{HOME.pricing.title}</h2>
+            <p class="muted">{HOME.pricing.body}</p>
+          </div>
+          <div class="grid grid-3" data-list data-button={HOME.pricing.button}></div>
+        </section>
+      )
+    }
 
     <section class="wrap section" data-live="posts" hidden>
       <div class="section-head">
@@ -83,7 +105,7 @@ const name = site?.name ?? 'Community';
           <h2 data-brand-text={HOME.cta.title}>{withName(HOME.cta.title, name)}</h2>
           <p class="muted">{HOME.cta.body}</p>
         </div>
-        <a class="button" href="/register">Join now</a>
+        <a class="button" href={links.signUp()}>{links.agency ? HOME.pricing.button : 'Join now'}</a>
       </div>
     </section>
   </main>
@@ -91,7 +113,7 @@ const name = site?.name ?? 'Community';
 
 <script>
   import {formatDate} from '../lib/format';
-  import type {JobsPage, PostsPage} from '../lib/types';
+  import type {JobsPage, PostsPage, PricingPlan, PricingPrice} from '../lib/types';
 
   /** One element with text: never HTML from an answer. */
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = '') => {
@@ -113,6 +135,40 @@ const name = site?.name ?? 'Community';
       // The section stays hidden: the page is complete without it.
     }
   }
+
+  const money = (price: PricingPrice) => {
+    const amount = Number(price.amount);
+    if (price.priceType === 'free' || amount === 0) return 'Free';
+    try {
+      return new Intl.NumberFormat(undefined, {style: 'currency', currency: price.currency}).format(amount);
+    } catch {
+      return `${price.amount} ${price.currency}`;
+    }
+  };
+
+  // Agency sites only (the section exists only there).
+  void live<{plans: PricingPlan[]}>('plans', '/site-api/plans', (data, list) => {
+    const button = list.dataset.button || 'Get started';
+    for (const plan of data.plans) {
+      const price = plan.prices.find(p => p.isDefault) ?? plan.prices[0];
+      const card = el('div', 'card');
+      card.append(el('h3', '', plan.title));
+      if (price) {
+        const line = el('p', 'lede', money(price));
+        if (price.priceType === 'recurring' && price.intervalLabel) {
+          line.append(el('span', 'muted small', ` / ${price.intervalLabel}`));
+        }
+        card.append(line);
+        if (price.trialDays > 0) card.append(el('p', 'chip', `${price.trialDays}-day free trial`));
+      }
+      if (plan.description) card.append(el('p', 'muted', plan.description));
+      const cta = el('a', 'button', button);
+      cta.href = plan.signupPath;
+      card.append(cta);
+      list.append(card);
+    }
+    return data.plans.length;
+  });
 
   void live<PostsPage>('posts', '/site-api/posts?perPage=3', (data, list) => {
     for (const post of data.posts) {

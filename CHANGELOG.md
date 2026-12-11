@@ -4,6 +4,26 @@ Template releases. `npm run platform -- check` says when a newer one is out;
 `npm run platform -- upgrade` applies it (see `scripts/platform.mjs`).
 Managed by the template: replaced on upgrade.
 
+## 0.4.5
+
+- Agency websites. The same template now builds an agency's own website (its
+  management host), where the App serves no community pages: `/feeds`,
+  `/join`, `/plans` and `/create-community` are 404 and `/register` bounces to
+  `/login`. `Site.agency` (from `isDefault` in the platform's site data) says
+  which kind this is.
+- New `src/platform/links.ts`: `appLinks(site)` gives every App link (back to
+  the App, sign up, log in, applicant). Community: `/feeds`, `/register`,
+  `/join`. Agency: "Admin" → `/admin`, sign-up → the plans (`/#pricing`).
+- New `GET /site-api/plans` (`src/server/routes/plans.ts`): an agency's plans
+  from `/api/public/plans/v1` (cached 5 min); `[]` on a community site.
+- Header, footer, home (hero, a `#pricing` section on agency sites, closing
+  call), about, blog, post and the portal gate and sidebar use `appLinks`
+  instead of hard-coded `/feeds`, `/register`, `/join`.
+- Upgrading an existing site: `src/platform/` is replaced, but your own pages
+  are not. Swap any hard-coded `/feeds`, `/register` or `/join` in your pages
+  for `appLinks(site)` (see `AGENTS.md`), and add `agency` where you build a
+  `Site` yourself.
+
 ## 0.4.4
 
 - `AGENTS.md`: "Buttons and forms (NON-NEGOTIABLE)". Every button has

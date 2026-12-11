@@ -11,12 +11,14 @@
  */
 import App from '../../layouts/App.astro';
 import PortalApp from '../../portal/PortalApp';
+import {appLinks} from '../../platform/links';
 import {pageContext} from '../../server/page';
 
 export const prerender = false;
 
 const {site, viewer} = await pageContext(Astro.request, Astro.response);
-const back = encodeURIComponent(`${Astro.url.pathname}${Astro.url.search}`);
+const backPath = `${Astro.url.pathname}${Astro.url.search}`;
+const links = appLinks(site);
 ---
 
 <App site={site} viewer={viewer} title="Dashboard">
@@ -33,7 +35,7 @@ const back = encodeURIComponent(`${Astro.url.pathname}${Astro.url.search}`);
         <div class="card center">
           <h1>Almost there</h1>
           <p class="lede">The dashboard opens once your membership is active.</p>
-          <a class="button" href="/join">Finish joining</a>
+          <a class="button" href={links.applicant.href}>{links.applicant.label}</a>
         </div>
       </main>
     ) : (
@@ -42,8 +44,8 @@ const back = encodeURIComponent(`${Astro.url.pathname}${Astro.url.search}`);
           <h1>Members only</h1>
           <p class="lede">Sign in to {site?.name ?? 'the community'} to open your dashboard.</p>
           <div class="actions">
-            <a class="button" href={`/login?redirectTo=${back}`}>Log in</a>
-            <a class="button ghost" href={`/register?redirectTo=${back}`}>Join</a>
+            <a class="button" href={links.logIn(backPath)}>Log in</a>
+            <a class="button ghost" href={links.signUp(backPath)}>{links.signUpLabel}</a>
             <a class="button link" href="/">Back to the website</a>
           </div>
         </div>

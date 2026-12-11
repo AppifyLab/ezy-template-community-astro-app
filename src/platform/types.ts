@@ -8,6 +8,12 @@ export interface Site {
   name: string;
   favIcon: string | null;
   logo: string | null;
+  /**
+   * The agency's OWN website (its management host), not a community's: the App
+   * serves no community pages here. Pick App links with `appLinks(site)`
+   * (`./links.ts`), never by hand.
+   */
+  agency: boolean;
 }
 
 export type ViewerState = 'member' | 'applicant' | 'returning' | 'guest';

@@ -1,4 +1,5 @@
 import {logout, refreshSession} from './browser';
+import {appLinks} from './links';
 import type {Site, Viewer} from './types';
 
 /**
@@ -60,14 +61,17 @@ async function hydrateSession(): Promise<void> {
     return a;
   };
 
+  // The kind of site was known at build time (`<Base>` sets `data-agency`).
+  const links = appLinks({agency: document.body.dataset.agency === '1'});
+
   if (viewer.state === 'applicant') {
-    session.append(link('/join', 'Finish joining', 'button small-button'));
+    session.append(link(links.applicant.href, links.applicant.label, 'button small-button'));
     return;
   }
 
   for (const el of document.querySelectorAll<HTMLElement>('[data-member-only]')) el.hidden = false;
   for (const el of document.querySelectorAll<HTMLElement>('[data-guest-only]')) el.hidden = true;
-  session.append(link('/feeds', 'Community', 'button ghost small-button'));
+  session.append(link(links.app.href, links.app.label, 'button ghost small-button'));
 
   const avatar = document.createElement('span');
   avatar.className = 'viewer';

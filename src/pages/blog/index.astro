@@ -10,6 +10,7 @@ import PostRow from '../../components/PostRow.astro';
 import Base from '../../layouts/Base.astro';
 import type {PostsPage} from '../../lib/types';
 import {read} from '../../server/backend';
+import {appLinks} from '../../platform/links';
 import {pageContext} from '../../server/page';
 
 const PER_PAGE = 10;
@@ -22,6 +23,7 @@ const result = await read<PostsPage>(
 );
 const posts = result?.posts ?? [];
 const name = site?.name ?? 'Community';
+const links = appLinks(site);
 const href = (n: number) => {
   const params = new URLSearchParams();
   if (search) params.set('search', search);
@@ -40,8 +42,8 @@ const [featured, ...rest] = page === 1 && !search ? posts : [null, ...posts];
       <p class="pub-tagline">Stories, guides and updates from the community.</p>
       {
         viewer.state !== 'member' && (
-          <a class="button" href="/register?redirectTo=%2Fblog">
-            Join {name}
+          <a class="button" href={links.signUp('/blog')}>
+            {links.agency ? 'See plans' : `Join ${name}`}
           </a>
         )
       }

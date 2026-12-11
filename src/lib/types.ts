@@ -70,6 +70,30 @@ export interface JobsPage {
   nextBefore: number | null;
 }
 
+/** One price of an agency plan (`GET /site-api/plans`). Amounts are decimal strings. */
+export interface PricingPrice {
+  amount: string;
+  strikeThroughAmount: string | null;
+  currency: string;
+  /** `recurring`, `one_time` or `free`. */
+  priceType: string;
+  trialDays: number;
+  /** The price to show first when a plan has several. */
+  isDefault: boolean;
+  /** `Monthly`, `Annual`… as the agency named it. */
+  intervalLabel: string;
+}
+
+/** A plan an AGENCY sells. Its button links `signupPath` (an App page). */
+export interface PricingPlan {
+  id: number;
+  title: string;
+  description: string | null;
+  cardlessTrial: boolean;
+  signupPath: string;
+  prices: PricingPrice[];
+}
+
 /** What the visitor may do on THIS site (derived from their Role Manager codenames). */
 export interface Abilities {
   manageJobs: boolean;
